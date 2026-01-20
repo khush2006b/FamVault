@@ -1,13 +1,11 @@
 import express from "express";
 import cors from "cors";
-
+import healthRoute from "./routes/health.route.js";
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", (_, res) => {
-  res.json({ status: "OK", message: "FamVault backend running" });
-});
+app.use("/health", healthRoute);
 
 export default app;
