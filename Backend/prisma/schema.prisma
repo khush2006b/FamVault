@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Family {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  members   FamilyMember[]
+  documents Document[]
+  auditLogs AuditLog[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  families     FamilyMember[]
+}
+model FamilyMember {
+  id        Int      @id @default(autoincrement())
+  role      String   // "ADMIN", "MEMBER"
+
+  userId    Int
+  familyId  Int
+
+  user      User     @relation(fields: [userId], references: [id])
+  family    Family   @relation(fields: [familyId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, familyId])
+}
+model Document {
+  id          Int       @id @default(autoincrement())
+  familyId    Int
+  name        String
+  filePath    String?    // where the file is stored
+  textContent String?    // extracted text (for ML)
+  embedding   Json?      // vector or reference to vector
+  isCritical  Boolean   @default(false)
+  expiryDate  DateTime?
+  createdAt   DateTime  @default(now())
+
+  family      Family    @relation(fields: [familyId], references: [id])
+}
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  familyId  Int
+  action    String   // e.g. "DOC_SHARED", "EMERGENCY_ACCESS"
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  family    Family   @relation(fields: [familyId], references: [id])
+}
